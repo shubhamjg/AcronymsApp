@@ -4,6 +4,9 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.inputmethod.InputMethodManager
+import android.view.inputmethod.EditorInfo
+import android.content.Context
 import androidx.databinding.DataBindingUtil
 import com.shubham.acronymsapp.R
 import com.shubham.acronymsapp.databinding.ActivityMainBinding
@@ -36,5 +39,15 @@ class MainActivity : AppCompatActivity() {
                 viewModel.getAcronyms(s.toString())
             }
         })
+
+        binding.searchAcronym.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(v.windowToken, 0)
+                true
+            } else {
+                false
+            }
+        }
     }
 }
