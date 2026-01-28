@@ -13,17 +13,24 @@
         android:layout_height="match_parent"
         tools:context=".view.MainActivity">
 
-        <EditText
-            android:id="@+id/search_acronym"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/search_acronym_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/hint"
-            android:inputType="text"
-            android:imeOptions="actionDone"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/sv_acronym"/>
+            app:layout_constraintBottom_toTopOf="@id/sv_acronym"
+            app:endIconMode="clear_text">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/search_acronym"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint"
+                android:inputType="text"
+                android:imeOptions="actionDone" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <ScrollView
             android:id="@+id/sv_acronym"
