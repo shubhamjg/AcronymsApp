@@ -13,8 +13,12 @@ class AcronymViewModel(private val repository: AcronymRepository) : ViewModel() 
 
     val acronym = MutableLiveData("")
     val error = MutableLiveData(0)
+    val isLoading = MutableLiveData(false)
+
+    private var searchJob: Job? = null
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        isLoading.postValue(false)
         if (throwable is EOFException) {
             error.postValue(R.string.no_results)
         } else {
@@ -24,30 +28,39 @@ class AcronymViewModel(private val repository: AcronymRepository) : ViewModel() 
     }
 
     fun getAcronyms(sF: String) {
-        viewModelScope.launch(IO + exceptionHandler) {
-            val response = repository.getAcronyms(sF)
+        searchJob?.cancel()
+        if (sF.length < 2) {
+            acronym.postValue("")
+            error.postValue(if (sF.isEmpty()) 0 else R.string.type_more)
+            isLoading.postValue(false)
+            return
+        }
 
-            if (!response.isSuccessful) {
-                error.postValue(R.string.network_failure)
-                return@launch
-            }
+        searchJob = viewModelScope.launch(IO + exceptionHandler) {
+            isLoading.postValue(true)
+            try {
+                val response = repository.getAcronyms(sF)
 
-            var strs = ""
+                if (!response.isSuccessful) {
+                    error.postValue(R.string.network_failure)
+                    return@launch
+                }
 
-            response.body()?.forEach {
-                it.lfs.forEach { longForm ->
-                    strs = strs.plus(longForm.lf.toString().plus("\n"))
+                val body = response.body()
+                val strs = body?.flatMap { it.lfs }?.joinToString("\n") { it.lf ?: "" } ?: ""
+
+                if (strs == "") {
+                    error.postValue(R.string.no_results)
+                } else {
+                    error.postValue(R.string.no_error)
+                }
+
+                acronym.postValue(strs)
+            } finally {
+                if (searchJob == coroutineContext[Job]) {
+                    isLoading.postValue(false)
                 }
             }
-
-            if (strs == "") {
-                error.postValue(R.string.no_results)
-            } else {
-                error.postValue(R.string.no_error)
-            }
-
-            acronym.postValue(strs)
-
         }
     }
 }
