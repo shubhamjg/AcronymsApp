@@ -13,27 +13,47 @@
         android:layout_height="match_parent"
         tools:context=".view.MainActivity">
 
-        <EditText
-            android:id="@+id/search_acronym"
-            android:layout_width="match_parent"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/search_acronym_layout"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:hint="@string/hint"
-            android:inputType="text"
-            android:imeOptions="actionDone"
+            android:layout_margin="8dp"
+            app:endIconMode="clear_text"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/search_acronym"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint"
+                android:inputType="text"
+                android:imeOptions="actionDone" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="@{acronymViewModel.isLoading ? View.VISIBLE : View.GONE}"
+            app:layout_constraintTop_toBottomOf="@id/search_acronym_layout"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/sv_acronym"/>
+            app:layout_constraintBottom_toBottomOf="parent" />
 
         <ScrollView
             android:id="@+id/sv_acronym"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:scrollbars = "vertical"
             android:fillViewport="true"
-            android:visibility="@{!acronymViewModel.acronym.isEmpty() ? View.VISIBLE : View.GONE}"
+            android:visibility="@{!acronymViewModel.acronym.isEmpty() &amp;&amp; !acronymViewModel.isLoading ? View.VISIBLE : View.GONE}"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/search_acronym">
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/search_acronym_layout"
+            app:layout_constraintBottom_toBottomOf="parent">
 
             <TextView
                 android:id="@+id/tv_acronym"
@@ -51,9 +71,9 @@
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
             android:text="@{(acronymViewModel.error > 0) ? context.getString(acronymViewModel.error) : &quot;&quot;}"
-            android:visibility="@{acronymViewModel.acronym.isEmpty() ? View.VISIBLE : View.GONE}"
+            android:visibility="@{acronymViewModel.acronym.isEmpty() &amp;&amp; !acronymViewModel.isLoading ? View.VISIBLE : View.GONE}"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/search_acronym" />
+            app:layout_constraintTop_toBottomOf="@id/search_acronym_layout" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
