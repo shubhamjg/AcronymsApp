@@ -31,6 +31,13 @@ class AcronymViewModelTest {
     @Mock
     lateinit var repository: AcronymRepository
 
+    @Test
+    fun `test getAcronyms() with short input`() {
+        val viewModel = AcronymViewModel(repository)
+        viewModel.getAcronyms("A")
+        assertEquals(com.shubham.acronymsapp.R.string.type_more, viewModel.error.value)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `test getAcronyms() returns data successfully`() {

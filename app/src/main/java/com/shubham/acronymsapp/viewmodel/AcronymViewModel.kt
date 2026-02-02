@@ -13,8 +13,10 @@ class AcronymViewModel(private val repository: AcronymRepository) : ViewModel() 
 
     val acronym = MutableLiveData("")
     val error = MutableLiveData(0)
+    val isLoading = MutableLiveData(false)
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        isLoading.postValue(false)
         if (throwable is EOFException) {
             error.postValue(R.string.no_results)
         } else {
@@ -24,30 +26,39 @@ class AcronymViewModel(private val repository: AcronymRepository) : ViewModel() 
     }
 
     fun getAcronyms(sF: String) {
+        if (sF.length < 2) {
+            acronym.postValue("")
+            error.postValue(R.string.type_more)
+            return
+        }
         viewModelScope.launch(IO + exceptionHandler) {
-            val response = repository.getAcronyms(sF)
+            isLoading.postValue(true)
+            try {
+                val response = repository.getAcronyms(sF)
 
-            if (!response.isSuccessful) {
-                error.postValue(R.string.network_failure)
-                return@launch
-            }
-
-            var strs = ""
-
-            response.body()?.forEach {
-                it.lfs.forEach { longForm ->
-                    strs = strs.plus(longForm.lf.toString().plus("\n"))
+                if (!response.isSuccessful) {
+                    error.postValue(R.string.network_failure)
+                    return@launch
                 }
+
+                var strs = ""
+
+                response.body()?.forEach {
+                    it.lfs.forEach { longForm ->
+                        strs = strs.plus(longForm.lf.toString().plus("\n"))
+                    }
+                }
+
+                if (strs == "") {
+                    error.postValue(R.string.no_results)
+                } else {
+                    error.postValue(R.string.no_error)
+                }
+
+                acronym.postValue(strs)
+            } finally {
+                isLoading.postValue(false)
             }
-
-            if (strs == "") {
-                error.postValue(R.string.no_results)
-            } else {
-                error.postValue(R.string.no_error)
-            }
-
-            acronym.postValue(strs)
-
         }
     }
 }
