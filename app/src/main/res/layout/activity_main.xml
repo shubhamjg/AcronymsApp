@@ -15,24 +15,34 @@
 
         <EditText
             android:id="@+id/search_acronym"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:hint="@string/hint"
             android:inputType="text"
             android:imeOptions="actionDone"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/sv_acronym"/>
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <ProgressBar
+            android:id="@+id/pb_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="@{acronymViewModel.isLoading ? View.VISIBLE : View.GONE}"
+            app:layout_constraintTop_toBottomOf="@id/search_acronym"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
 
         <ScrollView
             android:id="@+id/sv_acronym"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:scrollbars = "vertical"
             android:fillViewport="true"
-            android:visibility="@{!acronymViewModel.acronym.isEmpty() ? View.VISIBLE : View.GONE}"
+            android:visibility="@{!acronymViewModel.isLoading &amp;&amp; !acronymViewModel.acronym.isEmpty() ? View.VISIBLE : View.GONE}"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/search_acronym">
 
             <TextView
@@ -51,7 +61,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
             android:text="@{(acronymViewModel.error > 0) ? context.getString(acronymViewModel.error) : &quot;&quot;}"
-            android:visibility="@{acronymViewModel.acronym.isEmpty() ? View.VISIBLE : View.GONE}"
+            android:visibility="@{!acronymViewModel.isLoading &amp;&amp; acronymViewModel.acronym.isEmpty() ? View.VISIBLE : View.GONE}"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/search_acronym" />
 
