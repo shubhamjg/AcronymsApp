@@ -13,8 +13,11 @@ class AcronymViewModel(private val repository: AcronymRepository) : ViewModel() 
 
     val acronym = MutableLiveData("")
     val error = MutableLiveData(0)
+    val isLoading = MutableLiveData(false)
+    private var searchJob: Job? = null
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        isLoading.postValue(false)
         if (throwable is EOFException) {
             error.postValue(R.string.no_results)
         } else {
@@ -24,11 +27,23 @@ class AcronymViewModel(private val repository: AcronymRepository) : ViewModel() 
     }
 
     fun getAcronyms(sF: String) {
-        viewModelScope.launch(IO + exceptionHandler) {
+        searchJob?.cancel()
+        acronym.postValue("")
+        error.postValue(0)
+
+        if (sF.length < 2) {
+            error.postValue(if (sF.isEmpty()) 0 else R.string.type_more)
+            isLoading.postValue(false)
+            return
+        }
+
+        searchJob = viewModelScope.launch(IO + exceptionHandler) {
+            isLoading.postValue(true)
             val response = repository.getAcronyms(sF)
 
             if (!response.isSuccessful) {
                 error.postValue(R.string.network_failure)
+                isLoading.postValue(false)
                 return@launch
             }
 
@@ -47,7 +62,7 @@ class AcronymViewModel(private val repository: AcronymRepository) : ViewModel() 
             }
 
             acronym.postValue(strs)
-
+            isLoading.postValue(false)
         }
     }
 }
